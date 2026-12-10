@@ -135,7 +135,7 @@ export default function Editor() {
       <select className="input" value={type} onChange={(e) => setType(e.target.value)}>
         <option value="nazorat">Nazorat ishi</option><option value="mashq">Mashg‘ulot testi</option><option value="sorov">So‘rovnoma</option>
       </select>
-      <textarea className="input" rows={6} value={text} onChange={(e) => setText(e.target.value)}
+      <textarea className="input" rows={45} value={text} onChange={(e) => setText(e.target.value)}
         placeholder={SAMPLE_TEST_PLACEHOLDER} />
       <div className="flex flex-wrap gap-2">
         <button className="btn" onClick={() => { const p = parseTest(text); if (!p.length) return setMsg("Savol “1.” kabi raqam bilan boshlansin."); setQs([...qs, ...p]); setText(""); }}>Matndan qo‘shish</button>
