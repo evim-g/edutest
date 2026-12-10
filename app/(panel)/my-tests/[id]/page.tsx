@@ -16,7 +16,49 @@ export default function Editor() {
   const [test, setTest] = useState<any>();
   const [rows, setRows] = useState<any[]>([]);
   const [msg, setMsg] = useState("");
+  const SAMPLE_TEST_PLACEHOLDER = `1. O‘zbekiston Respublikasining davlat tili qaysi?
+    A) Rus tili
+    *B) O‘zbek tili (2)
+    C) Ingliz tili
+    D) Fransuz tili
 
+    2. Quyidagi jadvalni tahlil qiling:
+    x = 5, y = 3 bo'lganda x * 2 + y ifoda nimaga teng?
+    A) 10
+    *B) 13
+    C) 16
+    D) 8
+
+    3. Quyidagilardan qaysilari dasturlash tillari hisoblanadi?
+    *A) Python (1.5)
+    B) HTML
+    *C) C++ (2,5)
+    D) CSS
+    [Hisoblash: qo'shiladi]
+
+    4. Quyidagi qurilmalardan qaysilari xotira qurilmasi hisoblanadi?
+    *A) SSD (3)
+    *B) HDD (2)
+    C) Klaviatura
+    D) Sichqoncha
+    [Hisoblash: eng balandi]
+
+    5. O‘zbekiston Mustaqillik kuni qachon nishonlanadi?
+    Qabul: 1-sentabr (2); 1 sentabr (2); 1-sentyabr (1,5); 1 sentyabr
+
+    6. Harf orqali ball berish usuli:
+    Qaysi sayyora Quyosh tizimida eng katta?
+    A) Mars
+    B) Yupiter
+    C) Saturn
+    D) Venera
+    Qabul: B (3); C (1)
+
+    7. Dars o‘tish uslubi sizga qanchalik ma'qul keldi?
+    A) Juda ma'qul keldi
+    B) Yaxshi
+    C) Qoniqarli
+    D) O‘zgartirish kerak`;
   useEffect(() => {
     if (isNew) return;
     (async () => {
@@ -94,7 +136,7 @@ export default function Editor() {
         <option value="nazorat">Nazorat ishi</option><option value="mashq">Mashg‘ulot testi</option><option value="sorov">So‘rovnoma</option>
       </select>
       <textarea className="input" rows={6} value={text} onChange={(e) => setText(e.target.value)}
-        placeholder={"1. Savol matni\nA) Variant\n*B) To‘g‘ri variant (2)\n[Hisoblash: eng balandi]"} />
+        placeholder={SAMPLE_TEST_PLACEHOLDER} />
       <div className="flex flex-wrap gap-2">
         <button className="btn" onClick={() => { const p = parseTest(text); if (!p.length) return setMsg("Savol “1.” kabi raqam bilan boshlansin."); setQs([...qs, ...p]); setText(""); }}>Matndan qo‘shish</button>
         <button type="button" className="btn" onClick={() => { if (!qs.length) return setMsg("Matnga o‘tkazish uchun savol yo‘q."); setText(serializeTest(qs)); setMsg("Savollar matn maydoniga chiqarildi."); }}>Savollarni matnga chiqarish</button>
