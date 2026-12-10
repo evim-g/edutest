@@ -42,6 +42,7 @@ export default function Panel({ children }: { children: React.ReactNode }) {
     ["/dashboard", "Dashboard"],
     me.role === "student" ? ["/tests", "Testlar"] : me.role === "teacher" ? ["/my-tests", "Mening testlarim"] : ["/admin", "Boshqaruv"],
     ...(me.role !== "student" ? [["/tests", "Testlar"]] : []),
+    ...(me.role === "student" ? [["/my-results", "Mening natijalarim"]] : []),
     ["/rating/students", "O‘quvchilar reytingi"],
     ...(me.role !== "student" ? [["/rating/teachers", "O‘qituvchilar reytingi"]] : []),
   ];
