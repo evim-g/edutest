@@ -74,12 +74,19 @@ export default function Editor() {
 
   const edit = (i: number, p: Partial<Question>) => setQs(qs.map((q, j) => (j === i ? { ...q, ...p } : q)));
 
-  function exportXlsxByClass() {
-    if (!rows.length) return setMsg("Yuklab olish uchun natija yo‘q.");
+  async function exportXlsxByClass() {
+    // Sahifa ochilgandan keyin yuborilgan natijalar ham kirishi uchun qayta yuklaymiz
+    const fresh = await supabase.rpc("test_results", { p_test: id });
+    const all: any[] = fresh.data ?? rows;
+    if (!all.length) return setMsg("Yuklab olish uchun natija yo‘q.");
+    setRows(all);
     const wb = XLSX.utils.book_new();
     const groups = new Map<string, any[]>();
+    const toRow = (r: any, idx: number) => ({ "№": idx + 1, "F.I.SH": r.full_name, "Sinf": r.class ?? "O‘qituvchilar",
+      "Urinish": r.attempt_no, "Ball": r.score ?? "jarayonda" });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(all.map(toRow)), "Barchasi");
 
-    for (const r of rows) {
+    for (const r of all) {
       const key = (r.class || "O‘qituvchilar").trim();
       const list = groups.get(key) ?? [];
       list.push(r);
@@ -121,8 +128,10 @@ export default function Editor() {
     const all = f.has("all"), teachers = f.has("teachers");
     if (ends <= starts) return setMsg("Tugash vaqti boshlanishdan keyin bo‘lsin.");
     if (!all && !teachers && !classes.length) return setMsg("Kimlar yechishini tanlang.");
+    const pv = Math.floor(Number(f.get("per_variant")));
+    if (!qs.length || !(pv >= 1 && pv <= qs.length)) return setMsg(`Bir variantdagi savollar soni 1 dan ${qs.length} gacha bo‘lsin.`);
     const { error } = await supabase.from("tests").update({ starts_at: starts.toISOString(), ends_at: ends.toISOString(),
-      duration_min: Number(f.get("duration")), classes, all_classes: all, allow_teachers: teachers, published: true }).eq("id", id);
+      per_variant: pv >= qs.length ? null : pv, duration_min: Number(f.get("duration")), classes, all_classes: all, allow_teachers: teachers, published: true }).eq("id", id);
     setMsg(error?.message ?? "Test taqdim etildi.");
   }
 
@@ -170,6 +179,7 @@ export default function Editor() {
         <label>Boshlanish<input name="starts" type="datetime-local" required className="input" defaultValue={local(test.starts_at)} /></label>
         <label>Tugash<input name="ends" type="datetime-local" required className="input" defaultValue={local(test.ends_at)} /></label>
         <label>Davomiyligi (daqiqa)<input name="duration" type="number" min="1" required className="input" defaultValue={test.duration_min ?? 40} /></label>
+        <label>Bir variantdagi savollar soni (jami: {qs.length})<input name="per_variant" type="number" min="1" max={qs.length} required className="input" key={qs.length} defaultValue={Math.min(test.per_variant ?? qs.length, qs.length)} /></label>
         <label>Sinflar (masalan: 8-A, 8-B)<input name="classes" className="input" defaultValue={test.classes.join(", ")} /></label>
         <label className="mr-4"><input name="all" type="checkbox" defaultChecked={test.all_classes} /> Barcha sinflar</label>
         <label className="mr-4"><input name="teachers" type="checkbox" defaultChecked={test.allow_teachers} /> O‘qituvchilar ham</label>
@@ -181,7 +191,7 @@ export default function Editor() {
           {!!rows.length && <button type="button" className="btn" onClick={exportXlsxByClass}>Excel (.xlsx) yuklash</button>}
         </div>
         {!rows.length ? <p>Hozircha natija yo‘q.</p> : <table className="w-full text-left"><tbody>
-          {rows.map((r, i) => <Fragment key="{i}">
+          {rows.map((r, i) => <Fragment key={i}>
             {r.class !== rows[i - 1]?.class && <tr><th colSpan={3} className="bg-slate-100 p-2">{r.class ?? "O‘qituvchilar"}</th></tr>}
             <tr className="border-b"><td className="p-2">{r.full_name}</td><td>{r.attempt_no}-urinish</td><td>{r.score ?? "jarayonda"}</td></tr>
           </Fragment>)}
