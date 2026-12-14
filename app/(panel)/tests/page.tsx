@@ -22,7 +22,7 @@ export default function Tests() {
         : t.pending || t.used < t.max_used ? <Link className="btn inline-block" href={`/tests/${t.id}`}>{t.pending ? "Davom etish" : "Boshlash"}</Link>
         : <p>Topshirilgan. Natija tugash vaqtidan keyin ochiladi.</p>}
       {view?.id === t.id && <div className="mt-3">
-        {view!.rows.map((r, i) => <p key={i}>{r.class ?? ""} {r.full_name}: {r.score} ball ({r.attempt_no}-urinish)</p>)}
+        {view!.rows.map((r, i) => <p key={i}>{r.class ?? ""} {r.full_name}: {r.score} ball{r.percent != null && ` (${r.percent}%)`} ({r.attempt_no}-urinish)</p>)}
         {view!.key.map((q, i) => <div key={q.id} className="mt-2"><p>{i + 1}. {q.body}</p>
           {q.options?.filter((o: any) => o.points > 0).map((o: any, k: number) => <p key={k} className="text-green-700">✓ {o.body} ({o.points})</p>)}</div>)}
       </div>}

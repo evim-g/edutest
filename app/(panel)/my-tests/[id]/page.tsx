@@ -83,7 +83,7 @@ export default function Editor() {
     const wb = XLSX.utils.book_new();
     const groups = new Map<string, any[]>();
     const toRow = (r: any, idx: number) => ({ "№": idx + 1, "F.I.SH": r.full_name, "Sinf": r.class ?? "O‘qituvchilar",
-      "Urinish": r.attempt_no, "Ball": r.score ?? "jarayonda" });
+      "Urinish": r.attempt_no, "Ball": r.score ?? "jarayonda", "Maks. ball": r.max_score ?? "", "Foiz": r.percent ?? "" });
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(all.map(toRow)), "Barchasi");
 
     for (const r of all) {
@@ -99,7 +99,7 @@ export default function Editor() {
         "F.I.SH": r.full_name,
         "Sinf": r.class ?? "O‘qituvchilar",
         "Urinish": r.attempt_no,
-        "Ball": r.score ?? "jarayonda",
+        "Ball": r.score ?? "jarayonda", "Maks. ball": r.max_score ?? "", "Foiz": r.percent ?? "",
       }));
       const ws = XLSX.utils.json_to_sheet(sheetRows);
       const safeName = className.replace(/[\\/?*[\]:]/g, "_").slice(0, 31) || "Natijalar";
@@ -193,7 +193,7 @@ export default function Editor() {
         {!rows.length ? <p>Hozircha natija yo‘q.</p> : <table className="w-full text-left"><tbody>
           {rows.map((r, i) => <Fragment key={i}>
             {r.class !== rows[i - 1]?.class && <tr><th colSpan={3} className="bg-slate-100 p-2">{r.class ?? "O‘qituvchilar"}</th></tr>}
-            <tr className="border-b"><td className="p-2">{r.full_name}</td><td>{r.attempt_no}-urinish</td><td>{r.score ?? "jarayonda"}</td></tr>
+            <tr className="border-b"><td className="p-2">{r.full_name}</td><td>{r.attempt_no}-urinish</td><td>{r.score ?? "jarayonda"}{r.percent != null && ` (${r.percent}%)`}</td></tr>
           </Fragment>)}
         </tbody></table>}
       </div>

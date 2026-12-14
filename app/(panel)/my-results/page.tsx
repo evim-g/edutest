@@ -27,7 +27,7 @@ export default function MyResults() {
       </div>;
       const survey = r.type === "sorov";
       return <details key={r.id} className="card mb-3">
-        <summary className="cursor-pointer">{head}{!survey && <span className="ml-2">Ball: {r.score}</span>}</summary>
+        <summary className="cursor-pointer">{head}{!survey && <span className="ml-2">Ball: {r.score}{r.max > 0 && ` / ${r.max} (${r.percent}%)`}</span>}</summary>
         {r.questions?.map((q: any, i: number) => {
           const scored = !survey && q.kind !== "survey";
           return <div key={q.id} className="mt-3 border-t border-slate-300 pt-3">
