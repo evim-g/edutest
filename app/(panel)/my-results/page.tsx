@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { supabase } from "../../../lib/auth";
+import { fmt } from "../../../lib/time";
 
 export default function MyResults() {
   const [list, setList] = useState<any[]>();
@@ -23,7 +24,7 @@ export default function MyResults() {
       const head = <><b>{r.title}</b>{r.type === "mashq" && ` (${r.attempt_no}-urinish)`}</>;
       if (!r.closed) return <div key={r.id} className="card mb-3">
         <p>{head}</p>
-        <p className="text-slate-500">Muddat tugashini kuting ({new Date(r.ends_at).toLocaleString("ru-RU")})</p>
+        <p className="text-slate-500">Muddat tugashini kuting ({fmt(r.ends_at)})</p>
       </div>;
       const survey = r.type === "sorov";
       return <details key={r.id} className="card mb-3">

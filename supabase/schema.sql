@@ -120,7 +120,7 @@ begin
   select id into a from attempts where test_id = p_test and user_id = auth.uid() and status <> 'finished';
   if a is not null then return a; end if;
   select count(*) into n from attempts where test_id = p_test and user_id = auth.uid();
-  if n >= case when t.type = 'mashq' then 5 else 1 end then raise exception 'Urinishlar tugagan'; end if;
+  if n >= (case when t.type = 'mashq' then 5 else 1 end) then raise exception 'Urinishlar tugagan'; end if;
   insert into attempts(test_id, user_id, attempt_no, deadline)
   values (p_test, auth.uid(), n + 1, least(t.ends_at, now() + make_interval(mins => t.duration_min))) returning id into a;
   return a;

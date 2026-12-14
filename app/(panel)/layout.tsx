@@ -13,7 +13,7 @@ function Clock() {
     const t = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(t);
   }, []);
-  return <time className="tabular-nums">{now?.toLocaleString("ru-RU")}</time>;
+  return <time className="tabular-nums">{now?.toLocaleString("ru-RU", { timeZone: "Asia/Tashkent" })}</time>;
 }
 
 export default function Panel({ children }: { children: React.ReactNode }) {

@@ -1,17 +1,28 @@
 // Matndan test yaratish. Namuna:
-// 1. Poytaxt qaysi?
+// 1. Poytaxt qaysi? [B]
 // A) Samarqand
-// *B) Toshkent (2)
+// *B) Toshkent
 //
-// 2. Mustaqillik kuni qachon?
-// Qabul: 1-sentabr (1); 1 sentyabr (0.5)
-export type Option = { body: string; points: number };
-export type Question = { body: string; kind: "single" | "multi" | "open" | "survey"; options: Option[]; score_mode: "max" | "sum" };
+// 2. Mustaqillik kuni qachon? [Q]
+// Qabul: 1-sentabr; 1 sentabr
+//
+// Daraja belgisi savol matnining oxirida: [B] Bilish, [Q] Qo'llash, [M] Mulohaza.
+// So'rovnomada daraja kerak emas (bo'lsa ham e'tiborga olinmaydi).
+export type Level = "B" | "Q" | "M";
+export const LEVELS: Level[] = ["B", "Q", "M"];
+export const LEVEL_NAMES: Record<Level, string> = { B: "Bilish", Q: "Qo‘llash", M: "Mulohaza" };
 
-// "Javob (1.5)" yoki "Javob (1,5)" -> matn va ball
-function split(s: string): { body: string; points?: number } {
-  const m = s.trim().match(/^(.*?)\s*\((\d+(?:[.,]\d+)?)\)$/);
-  return m ? { body: m[1], points: Number(m[2].replace(",", ".")) } : { body: s.trim() };
+export type Option = { id?: string; body: string; points: number };
+// Faqat ikki tur: bitta to'g'ri javobli (single) va ochiq (open)
+export type Question = { id?: string; body: string; kind: "single" | "open"; level: Level | null; options: Option[] };
+
+// Daraja belgisi: lotin yoki kirill harflar
+const LEVEL_MAP: Record<string, Level> = { B: "B", "Б": "B", Q: "Q", "Қ": "Q", "К": "Q", M: "M", "М": "M" };
+const LEVEL_RE = /\s*\[\s*([A-Za-zБбҚқКкМм])\s*\]\s*$/;
+
+// "Javob (1.5)" -> eski yozuvdagi ball qismi olib tashlanadi (ball endi darajadan olinadi)
+function clean(s: string): string {
+  return s.trim().replace(/\s*\(\d+(?:[.,]\d+)?\)$/, "").trim();
 }
 
 export function parseTest(text: string): Question[] {
@@ -25,36 +36,35 @@ export function parseTest(text: string): Question[] {
   }
 
   return blocks.map(({ body, lines }): Question => {
-    // [Hisoblash: eng balandi] yoki [Hisoblash: qo'shiladi]
-    let mode: Question["score_mode"] | undefined;
-    const options: (Option & { letter: string })[] = [];
+    const options: { letter: string; body: string; correct: boolean }[] = [];
     let accept: string[] = [];
     for (const line of lines) {
-      const h = line.match(/^\[hisoblash:\s*(.+?)\]$/i);
-      if (h) { mode = /qo.?sh|sum/i.test(h[1]) ? "sum" : "max"; continue; }
+      if (/^\[hisoblash:/i.test(line)) continue; // eski format: e'tiborsiz
       const o = line.match(/^(\*)?\s*([A-Z])\)\s*(.+)$/i);
-      if (line.toLowerCase().startsWith("qabul:")) accept = line.slice(6).split(";").filter((x) => x.trim());
-      else if (o) {
-        const { body, points } = split(o[3]);
-        options.push({ letter: o[2].toUpperCase(), body, points: points ?? (o[1] ? 1 : 0) });
-      } else body += "\n" + line;
+      if (line.toLowerCase().startsWith("qabul:")) accept = line.slice(6).split(";").map(clean).filter(Boolean);
+      else if (o) options.push({ letter: o[2].toUpperCase(), body: clean(o[3]), correct: !!o[1] });
+      else body += "\n" + line;
     }
 
-    // Variantsiz "Qabul" -> ochiq savol
-    if (!options.length && accept.length) {
-      return { body, score_mode: mode ?? "max", kind: "open", options: accept.map(split).map((a) => ({ body: a.body, points: a.points ?? 1 })) };
+    // Daraja belgisi: savol matnining oxirgi qatorida
+    let level: Level | null = null;
+    const bl = body.split("\n");
+    for (let i = bl.length - 1; i >= 0; i--) {
+      const m = bl[i].match(LEVEL_RE);
+      const lv = m && LEVEL_MAP[m[1].toUpperCase()];
+      if (lv) { level = lv; bl[i] = bl[i].replace(LEVEL_RE, ""); break; }
     }
-    // Variantli "Qabul: A (1.5)" -> harf bo'yicha ball
-    for (const a of accept.map(split)) {
-      const found = options.find((o) => o.letter === a.body.toUpperCase());
-      if (found) found.points = a.points ?? 1;
+    body = bl.join("\n").trim();
+
+    // Variantsiz savol -> ochiq. "Qabul:" — qabul qilinadigan javoblar
+    if (!options.length) {
+      return { body, kind: "open", level, options: accept.map((a) => ({ body: a, points: 1 })) };
     }
-    const correct = options.filter((o) => o.points > 0).length;
-    return {
-      body,
-      score_mode: mode ?? (correct > 1 ? "sum" : "max"),
-      kind: correct > 1 ? "multi" : correct === 1 ? "single" : "survey",
-      options: options.map(({ body, points }) => ({ body, points })),
-    };
+    // Variantli "Qabul: B" -> to'g'ri javob harfi
+    for (const a of accept) {
+      const found = options.find((o) => o.letter === a.toUpperCase());
+      if (found) found.correct = true;
+    }
+    return { body, kind: "single", level, options: options.map((o) => ({ body: o.body, points: o.correct ? 1 : 0 })) };
   });
 }

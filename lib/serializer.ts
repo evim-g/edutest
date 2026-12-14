@@ -1,57 +1,18 @@
-import type { Option, Question } from "./parser";
+import type { Question } from "./parser";
 
 export function serializeTest(questions: Question[]): string {
   const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-
   return questions
     .map((q, qIdx) => {
-      const [firstLine = "", ...extraBodyLines] = q.body.split("\n");
-      const out: string[] = [`${qIdx + 1}. ${firstLine}`, ...extraBodyLines];
-
+      const lines = q.body.split("\n");
+      if (q.level) lines[lines.length - 1] += ` [${q.level}]`;
+      const out: string[] = [`${qIdx + 1}. ${lines[0]}`, ...lines.slice(1)];
       if (q.kind === "open") {
-        const accepted = q.options
-          .map((o: Option) => (o.points === 1 ? o.body : `${o.body} (${o.points})`))
-          .join("; ");
+        const accepted = q.options.map((o) => o.body).filter(Boolean).join("; ");
         if (accepted) out.push(`Qabul: ${accepted}`);
         return out.join("\n");
       }
-
-      const positiveOptions = q.options
-        .map((o, i) => ({
-          letter: letters[i] ?? String(i + 1),
-          points: o.points,
-        }))
-        .filter((x) => x.points > 0);
-
-      const useStarForSingle =
-        q.kind === "single" && positiveOptions.length === 1 && q.score_mode === "max";
-
-      q.options.forEach((o, i) => {
-        const letter = letters[i] ?? String(i + 1);
-        if (useStarForSingle && o.points > 0) {
-          const scorePart = o.points === 1 ? "" : ` (${o.points})`;
-          out.push(`*${letter}) ${o.body}${scorePart}`);
-        } else {
-          out.push(`${letter}) ${o.body}`);
-        }
-      });
-
-      if (!useStarForSingle && positiveOptions.length > 0) {
-        const qabulStr = positiveOptions
-          .map((x) => `${x.letter} (${x.points})`)
-          .join("; ");
-        out.push(`Qabul: ${qabulStr}`);
-      }
-
-      const autoMode: Question["score_mode"] =
-        q.kind === "multi" || positiveOptions.length > 1 ? "sum" : "max";
-
-      if (q.score_mode !== autoMode) {
-        out.push(
-          q.score_mode === "sum" ? "[Hisoblash: qo'shiladi]" : "[Hisoblash: eng balandi]"
-        );
-      }
-
+      q.options.forEach((o, i) => out.push(`${o.points > 0 ? "*" : ""}${letters[i] ?? i + 1}) ${o.body}`));
       return out.join("\n");
     })
     .join("\n\n");
