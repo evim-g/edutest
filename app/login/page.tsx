@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { signIn } from "../../lib/auth";
+import AuthShell from "../../components/AuthShell";
 
 export default function Login() {
   const router = useRouter();
@@ -15,15 +16,14 @@ export default function Login() {
     else router.push("/dashboard");
   }
   return (
-    <main className="mx-auto max-w-md p-4">
-      <h1 className="my-6 text-2xl font-bold">EduTest</h1>
+    <AuthShell title="Tizimga kirish" subtitle="Login yoki email va parolingizni kiriting.">
       <form onSubmit={submit} className="card">
         <label>Login yoki email<input name="id" required className="input" /></label>
         <label>Parol<input name="password" type="password" required className="input" /></label>
-        {error && <p className="mb-3 text-red-700">{error}</p>}
-        <button className="btn">Kirish</button>
-        <Link href="/register" className="ml-4 text-blue-800 underline">Ro‘yxatdan o‘tish</Link>
+        {error && <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+        <button className="btn w-full">Kirish</button>
+        <p className="muted mt-4 text-center">Akkaunt yo‘qmi? <Link href="/register" className="font-medium text-indigo-700 hover:underline">Ro‘yxatdan o‘tish</Link></p>
       </form>
-    </main>
+    </AuthShell>
   );
 }

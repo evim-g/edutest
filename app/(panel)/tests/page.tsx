@@ -40,15 +40,14 @@ export default function Tests() {
     setView({ id, key: k.data ?? [], rows: r.data ?? [] });
   }
 
-  if (!list) return <p>Yuklanmoqda…</p>;
+  if (!list) return <p className="muted">Yuklanmoqda…</p>;
   return (<>
-    <h1 className="mb-4 text-2xl font-bold">Testlar</h1>
     {!list.length && <p className="card">Siz uchun hozircha test yo‘q.</p>}
     {list.map((t) => <div key={t.id} className="card mb-3">
-      <b>{t.title}</b>{t.type === "sorov" && <span className="ml-2 text-slate-500">(so‘rovnoma)</span>}
+      <b className="text-slate-900">{t.title}</b><span className="badge ml-2">{t.type === "sorov" ? "So‘rovnoma" : t.type === "mashq" ? "Mashq" : "Nazorat"}</span>
       {upcoming(t) ? <>
         <p>Boshlanadi: {fmt(t.starts_at)} (Toshkent vaqti). Tugaydi: {fmt(t.ends_at)}</p>
-        <p className="my-2 text-amber-700">Boshlanishiga {countdown(new Date(t.starts_at).getTime() - srv)} qoldi. Vaqti kelganda tugma o‘zi yoqiladi.</p>
+        <p className="my-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">Boshlanishiga {countdown(new Date(t.starts_at).getTime() - srv)} qoldi. Vaqti kelganda tugma o‘zi yoqiladi.</p>
         <button className="btn" disabled>Boshlash</button>
       </> : <>
         <p>Tugash: {fmt(t.ends_at)}.{t.type !== "sorov" && ` Urinishlar: ${t.used} / ${t.max_used}, qoldi: ${t.max_used - t.used}`}</p>
@@ -56,7 +55,7 @@ export default function Tests() {
           : t.pending || t.used < t.max_used ? <Link className="btn inline-block" href={`/tests/${t.id}`}>{t.pending ? "Davom etish" : "Boshlash"}</Link>
           : <p>Topshirilgan.{t.type !== "sorov" && " Natija tugash vaqtidan keyin ochiladi."}</p>}
       </>}
-      {view?.id === t.id && <div className="mt-3">
+      {view?.id === t.id && <div className="mt-4 border-t border-slate-200 pt-3 text-sm">
         {view!.rows.map((r, i) => <p key={i}>{r.class ?? ""} {r.full_name}: {r.score} ball{r.percent != null && ` (${r.percent}%)`} ({r.attempt_no}-urinish)</p>)}
         {view!.key.map((q, i) => <div key={q.id} className="mt-2"><p>{i + 1}. {q.body}{q.pts != null && <span className="text-slate-500"> — {q.pts} ball</span>}</p>
           {q.options?.filter((o: any) => o.points > 0).map((o: any, k: number) => <p key={k} className="text-green-700">✓ {o.body}{q.pts == null && ` (${o.points})`}</p>)}</div>)}

@@ -15,23 +15,22 @@ export default function MyResults() {
   }, []);
 
   if (error) return <p className="card text-red-700">{error}</p>;
-  if (!list) return <p>Yuklanmoqda…</p>;
+  if (!list) return <p className="muted">Yuklanmoqda…</p>;
 
   return (<>
-    <h1 className="mb-4 text-2xl font-bold">Mening natijalarim</h1>
     {!list.length && <p className="card">Hozircha yechilgan test yo‘q.</p>}
     {list.map((r) => {
       const head = <><b>{r.title}</b>{r.type === "mashq" && ` (${r.attempt_no}-urinish)`}</>;
       if (!r.closed) return <div key={r.id} className="card mb-3">
         <p>{head}</p>
-        <p className="text-slate-500">Muddat tugashini kuting ({fmt(r.ends_at)})</p>
+        <p className="muted">Muddat tugashini kuting ({fmt(r.ends_at)})</p>
       </div>;
       const survey = r.type === "sorov";
       return <details key={r.id} className="card mb-3">
-        <summary className="cursor-pointer">{head}{!survey && <span className="ml-2">Ball: {r.score}{r.max > 0 && ` / ${r.max} (${r.percent}%)`}</span>}</summary>
+        <summary className="cursor-pointer">{head}{!survey && <span className="badge badge-indigo ml-2">Ball: {r.score}{r.max > 0 && ` / ${r.max} (${r.percent}%)`}</span>}</summary>
         {r.questions?.map((q: any, i: number) => {
           const scored = !survey && q.kind !== "survey";
-          return <div key={q.id} className="mt-3 border-t border-slate-300 pt-3">
+          return <div key={q.id} className="mt-3 border-t border-slate-200 pt-3">
             <p className="whitespace-pre-line">{i + 1}. {q.body}</p>
             {scored && <p className={q.got > 0 ? "text-green-700" : "text-red-700"}>{q.got > 0 ? `✓ ${q.got} ball` : "✗ 0 ball"}</p>}
             {q.kind === "open" ? <>

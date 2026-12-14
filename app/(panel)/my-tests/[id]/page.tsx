@@ -211,8 +211,8 @@ export default function Editor() {
 
   return (<>
     <div className="mb-4 flex items-center justify-between gap-3">
-      <h1 className="text-2xl font-bold">Test muharriri</h1>
-      <button type="button" className="btn" onClick={() => setModal(true)}>⚙ Test sozlamalari</button>
+      <h2 className="text-xl">Test muharriri</h2>
+      <button type="button" className="btn-ghost" onClick={() => setModal(true)}>⚙ Test sozlamalari</button>
     </div>
 
     <div className="card mb-3">
@@ -220,8 +220,8 @@ export default function Editor() {
       <select className="input" value={type} disabled={locked} onChange={(e) => setType(e.target.value)}>
         <option value="nazorat">Nazorat ishi</option><option value="mashq">Mashg‘ulot testi</option><option value="sorov">So‘rovnoma</option>
       </select>
-      {isSurvey && <p className="mb-3 rounded bg-amber-50 p-2 text-sm">So‘rovnomada ball, baho va daraja yo‘q. Faqat savollar va javob variantlari (yoki yozma javob maydoni) bo‘ladi.</p>}
-      {locked && <p className="mb-3 rounded bg-amber-50 p-2 text-sm">Bu testni o‘quvchilar boshlagan: savollar va ball sozlamalari qulflangan. Faqat nom, tugash vaqti (kechiktirish), davomiylik va sinflarni o‘zgartirish mumkin.</p>}
+      {isSurvey && <p className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">So‘rovnomada ball, baho va daraja yo‘q. Faqat savollar va javob variantlari (yoki yozma javob maydoni) bo‘ladi.</p>}
+      {locked && <p className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">Bu testni o‘quvchilar boshlagan: savollar va ball sozlamalari qulflangan. Faqat nom, tugash vaqti (kechiktirish), davomiylik va sinflarni o‘zgartirish mumkin.</p>}
       <fieldset disabled={locked}>
         <textarea className="input" rows={30} value={text} onChange={(e) => setText(e.target.value)} placeholder={SAMPLE} />
         <div className="flex flex-wrap gap-2">
@@ -253,10 +253,10 @@ export default function Editor() {
             <button type="button" aria-label="O‘chirish" onClick={() => edit(i, { options: q.options.filter((_, j) => j !== k) })}>✕</button>
           </div>;
         })}
-        {(q.kind === "single" || !isSurvey) && <button type="button" className="mr-4 underline" onClick={() => edit(i, { options: [...q.options, { body: "", points: q.kind === "open" ? 1 : 0 }] })}>{q.kind === "open" ? "Javob qo‘shish" : "Variant qo‘shish"}</button>}
-        <button type="button" className="text-red-700" onClick={() => setQs(qs.filter((_, j) => j !== i))}>Savolni o‘chirish</button>
+        {(q.kind === "single" || !isSurvey) && <button type="button" className="btn-ghost mr-2" onClick={() => edit(i, { options: [...q.options, { body: "", points: q.kind === "open" ? 1 : 0 }] })}>{q.kind === "open" ? "Javob qo‘shish" : "Variant qo‘shish"}</button>}
+        <button type="button" className="text-sm font-medium text-red-600 hover:underline" onClick={() => setQs(qs.filter((_, j) => j !== i))}>Savolni o‘chirish</button>
       </div>)}
-      <button type="button" className="mr-3 underline" onClick={() => setQs([...qs, { body: "", kind: "single", level: null, options: [{ body: "", points: isSurvey ? 0 : 1 }, { body: "", points: 0 }] }])}>Qo‘lda savol qo‘shish</button>
+      <button type="button" className="btn-ghost mr-2" onClick={() => setQs([...qs, { body: "", kind: "single", level: null, options: [{ body: "", points: isSurvey ? 0 : 1 }, { body: "", points: 0 }] }])}>Qo‘lda savol qo‘shish</button>
     </fieldset>
     <button className="btn" disabled={busy} onClick={() => persist(false)}>Saqlash</button>
     {msg && <p role="status" className="card my-3">{msg}</p>}
@@ -281,9 +281,9 @@ export default function Editor() {
         </tbody></table>}
     </div>}
 
-    {modal && <div className="fixed inset-0 z-50 grid place-items-start overflow-y-auto bg-black/50 p-4" role="dialog" aria-modal="true" aria-label="Test sozlamalari">
-      <div className="card mx-auto my-4 w-full max-w-xl">
-        <div className="mb-3 flex items-center justify-between"><h2 className="text-xl font-bold">Test sozlamalari</h2>
+    {modal && <div className="fixed inset-0 z-50 grid place-items-start overflow-y-auto bg-slate-900/50 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Test sozlamalari">
+      <div className="card mx-auto my-4 w-full max-w-xl !rounded-2xl shadow-xl">
+        <div className="mb-3 flex items-center justify-between"><h2 className="text-xl">Test sozlamalari</h2>
           <button type="button" aria-label="Yopish" onClick={() => setModal(false)}>✕</button></div>
 
         <p className="mb-2 text-sm text-slate-600">Vaqt Toshkent vaqti (UTC+5) bo‘yicha kiritiladi.</p>
@@ -305,7 +305,7 @@ export default function Editor() {
             {LEVELS.map((l) => <label key={l}>{LEVEL_NAMES[l]}
               <input type="number" min="0" step="0.01" className="input" disabled={locked} value={st.pts[l]} placeholder="0" onChange={(e) => setS({ pts: { ...st.pts, [l]: e.target.value } })} /></label>)}
           </div>
-          <p className="mb-4 rounded bg-blue-50 p-3 font-bold">Maksimal ball: {maxScore} <span className="font-normal text-slate-600">(bir variantda {perVariant} ta savol)</span></p>
+          <p className="mb-4 rounded-lg border border-indigo-100 bg-indigo-50 p-3 font-semibold text-indigo-900">Maksimal ball: {maxScore} <span className="font-normal text-slate-600">(bir variantda {perVariant} ta savol)</span></p>
         </>}
         {isSurvey && <p className="mb-4 rounded bg-blue-50 p-3 text-sm">So‘rovnomada hamma o‘quvchiga barcha savollar beriladi; ball va daraja ishlatilmaydi.</p>}
 
@@ -320,8 +320,8 @@ export default function Editor() {
 
         <div className="mt-4 flex flex-wrap gap-2">
           <button type="button" className="btn" disabled={busy} onClick={() => persist(false)}>Saqlash</button>
-          <button type="button" className="btn !bg-green-700" disabled={busy} onClick={() => persist(true)}>{test?.published ? "Saqlash va qayta taqdim etish" : "Taqdim etish"}</button>
-          <button type="button" className="rounded border border-slate-300 px-4 py-2" onClick={() => setModal(false)}>Yopish</button>
+          <button type="button" className="btn !bg-emerald-600 hover:!bg-emerald-700" disabled={busy} onClick={() => persist(true)}>{test?.published ? "Saqlash va qayta taqdim etish" : "Taqdim etish"}</button>
+          <button type="button" className="btn-ghost !px-4 !py-2" onClick={() => setModal(false)}>Yopish</button>
         </div>
         {msg && <p role="status" className="mt-3 rounded bg-slate-100 p-2 text-sm">{msg}</p>}
       </div>

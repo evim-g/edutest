@@ -97,7 +97,7 @@ export default function Exam() {
     saver.current = setTimeout(() => { supabase.rpc("save_answers", { p_attempt: attempt, p_answers: next }).then(); }, 400);
   }
 
-  if (!test) return <p>Yuklanmoqda…</p>;
+  if (!test) return <p className="muted">Yuklanmoqda…</p>;
   if (!state) return <div className="card"><h1 className="mb-3 text-xl font-bold">{test.title}</h1>
     {strict && <p className="mb-3">Test to‘liq ekranda o‘tadi. 3 martadan ko‘p chiqilsa, urinish bloklanadi.</p>}
     <button className="btn" onClick={start}>Boshlash</button>{msg && <p className="text-red-700">{msg}</p>}</div>;
@@ -105,17 +105,17 @@ export default function Exam() {
   if (state.status === "finished") return <div className="card">Test yakunlandi. Natija tugash vaqtidan keyin ochiladi. <Link href="/tests" className="underline">Testlarga qaytish</Link></div>;
 
   return (
-    <div className={strict ? "fixed inset-0 z-50 h-dvh overflow-y-auto bg-slate-100 p-4" : ""}>
+    <div className={strict ? "fixed inset-0 z-50 h-dvh overflow-y-auto bg-slate-50 p-4" : ""}>
       <div className="mx-auto max-w-2xl">
-        <header className="sticky top-0 z-10 mb-3 flex justify-between bg-slate-100 py-2 font-bold">
-          <span>{test.title}</span><span className="tabular-nums">{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</span>
+        <header className="sticky top-0 z-10 mb-4 flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 font-semibold shadow-sm">
+          <span>{test.title}</span><span className="badge badge-indigo text-base tabular-nums">{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</span>
         </header>
         {qs.map((q, i) => <fieldset key={q.id} className="card mb-3">
           <p className="mb-2 whitespace-pre-line">{i + 1}. {q.body}</p>
           {q.kind === "open" ? <input className="input" aria-label="Javob" value={answers[q.id]?.[0] ?? ""} onChange={(e) => choose(q.id, [e.target.value])} />
             : q.options?.map((o: any) => {
               const sel = answers[q.id] ?? [], many = q.kind === "multi";
-              return <label key={o.id} className="block py-1">
+              return <label key={o.id} className="flex cursor-pointer items-center rounded-lg px-2 py-2 hover:bg-slate-50">
                 <input className="mr-2" type={many ? "checkbox" : "radio"} name={q.id} checked={sel.includes(o.id)}
                   onChange={() => choose(q.id, !many ? [o.id] : sel.includes(o.id) ? sel.filter((x) => x !== o.id) : [...sel, o.id])} />
                 {o.body}</label>;

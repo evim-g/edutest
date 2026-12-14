@@ -1,7 +1,9 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import Link from "next/link";
 import { signUp, SignUp } from "../../lib/auth";
+import AuthShell from "../../components/AuthShell";
 
 const SUBJECTS = ["Matematika", "Ona tili", "Adabiyot", "Ingliz tili", "Fizika", "Kimyo", "Biologiya", "Tarix", "Informatika", "Boshqa"];
 
@@ -36,12 +38,11 @@ export default function Register() {
   );
 
   return (
-    <main className="mx-auto max-w-md p-4">
-      <h1 className="my-6 text-2xl font-bold">Ro‘yxatdan o‘tish</h1>
+    <AuthShell title="Ro‘yxatdan o‘tish" subtitle={role ? (info ? "Kirish ma’lumotlarini belgilang." : "Shaxsiy ma’lumotlaringizni kiriting.") : "Rolingizni tanlang."}>
       {!role ? (
-        <div className="card flex gap-3">
-          <button className="btn" onClick={() => setRole("teacher")}>O‘qituvchi</button>
-          <button className="btn" onClick={() => setRole("student")}>O‘quvchi</button>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <button className="card text-left transition hover:border-indigo-400 hover:shadow" onClick={() => setRole("teacher")}><b className="block text-slate-900">O‘qituvchi</b><span className="muted">Test yaratish va natijalarni kuzatish</span></button>
+          <button className="card text-left transition hover:border-indigo-400 hover:shadow" onClick={() => setRole("student")}><b className="block text-slate-900">O‘quvchi</b><span className="muted">Test yechish va reytingda qatnashish</span></button>
         </div>
       ) : (
         <form onSubmit={submit} className="card" key={info ? 2 : 1}>
@@ -62,10 +63,11 @@ export default function Register() {
             {field("id", teacher ? "Google email" : "Login", { type: teacher ? "email" : "text" })}
             {field("password", "Parol", { type: "password", minLength: 6 })}
           </>)}
-          {error && <p className="mb-3 text-red-700">{error}</p>}
-          <button className="btn">{info ? "Akkaunt yaratish" : "Keyingi"}</button>
+          {error && <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+          <button className="btn w-full">{info ? "Akkaunt yaratish" : "Keyingi"}</button>
         </form>
       )}
-    </main>
+      <p className="muted mt-4 text-center">Akkauntingiz bormi? <Link href="/login" className="font-medium text-indigo-700 hover:underline">Kirish</Link></p>
+    </AuthShell>
   );
 }
