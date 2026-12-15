@@ -9,13 +9,13 @@ function Img({ src, alt, size, fallback }: { src: string; alt: string; size: num
   return <img src={src} alt={alt} height={size} style={{ height: size, width: "auto", maxWidth: size * 3 }} onError={() => setBad(true)} />;
 }
 
-export function Logo({ size = 40 }: { size?: number }) {
-  return <Img src={BRAND.school} alt={BRAND.schoolName} size={size}
+export function Logo({ size = 200}: { size?: number }) {
+  return <Img src={BRAND.school} alt={BRAND.schoolName} size={200}
     fallback={<span className="grid place-items-center rounded-xl bg-indigo-600 font-bold text-white" style={{ height: size, width: size }}>EV</span>} />;
 }
 
 // Hamkor/tuzilma logotiplari uchun slotlar. Fayl yo'q bo'lsa, xatosiz bo'sh belgi chiqadi.
-export function PartnerLogos({ size = 32, dark = false }: { size?: number; dark?: boolean }) {
+export function PartnerLogos({ size = 100, dark = false }: { size?: number; dark?: boolean }) {
   const slots = [[BRAND.parliament, "Maktab parlamenti"], [BRAND.committee, "Raqamli va innovatsion texnologiyalar qo‘mitasi"]];
   return (
     <div className="flex items-center gap-3">
