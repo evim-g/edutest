@@ -68,7 +68,7 @@ export default function Panel({ children }: { children: React.ReactNode }) {
         <div className="flex items-center gap-3 px-4 py-4 md:px-5 md:py-6">
           <Logo size={36} />
           <div className="min-w-0"><p className="text-lg font-semibold leading-tight text-white">EduTest</p>
-            <p className="hidden text-xs leading-tight text-indigo-200 md:block">{BRAND.short} · {BRAND.schoolName}</p></div>
+            <p className="hidden text-xs leading-tight text-indigo-200 md:block">{BRAND.short}</p></div>
         </div>
         <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-1 md:flex-col md:overflow-visible md:pb-0">
           {menu.map(([href, label]) => {
