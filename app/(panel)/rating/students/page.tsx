@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import AdminCredentials from "../../../../components/AdminCredentials";
 import RankRow from "../../../../components/RankRow";
 import { supabase } from "../../../../lib/auth";
 
@@ -8,11 +9,14 @@ export default function Students() {
   const [meId, setMeId] = useState("");
   const [q, setQ] = useState("");
   const [cls, setCls] = useState("");
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [openId, setOpenId] = useState("");
 
   useEffect(() => {
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();
       setMeId(user?.id ?? "");
+      if (user) setIsAdmin((await supabase.from("profiles").select("role").eq("id", user.id).single()).data?.role === "admin");
       const r = await supabase.rpc("student_rating");
       const t = await supabase.rpc("rating_totals");
       const totals = new Map((t.data ?? []).map((x: any) => [x.user_id, x.total]));
@@ -29,7 +33,10 @@ export default function Students() {
   const stats = [["O‘quvchilar", rows.length], ["Qatnashganlar", active.length], ["O‘rtacha foiz", `${avg.toFixed(1)}%`], ["Eng yuqori ball", rows[0] ? rows[0].points : 0]];
   const row = (r: any, big = false) => <RankRow key={r.user_id} big={big} me={r.user_id === meId} place={Number(r.place)} total={rows.length} name={r.full_name} scored={r.points > 0}
     info={`${r.class} · Foiz: ${Number(r.percent ?? 0)}% · Testlar: ${r.tests_count} ta${r.total ? ` (${Math.min(100, Math.round((r.tests_count / r.total) * 100))}%)` : ""}`}
-    value={`${r.points} ball`} />;
+    value={`${r.points} ball`}
+    onClick={isAdmin ? () => setOpenId(openId === r.user_id ? "" : r.user_id) : undefined}>
+    {isAdmin && openId === r.user_id && <AdminCredentials userId={r.user_id} />}
+  </RankRow>;
   const top = shown.slice(0, 3).filter((r) => r.points > 0);
 
   return (<>

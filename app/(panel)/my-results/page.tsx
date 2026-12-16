@@ -21,13 +21,14 @@ export default function MyResults() {
     {!list.length && <p className="card">Hozircha yechilgan test yo‘q.</p>}
     {list.map((r) => {
       const head = <><b>{r.title}</b>{r.type === "mashq" && ` (${r.attempt_no}-urinish)`}</>;
-      if (!r.closed) return <div key={r.id} className="card mb-3">
+      if (!r.visible) return <div key={r.id} className="card mb-3">
         <p>{head}</p>
-        <p className="muted">Muddat tugashini kuting ({fmt(r.ends_at)})</p>
+        <p className="muted">{r.type === "mashq" ? "Urinish yakunlanmagan. Yakunlaganingizdan so‘ng natija shu yerda ko‘rinadi." : `Muddat tugashini kuting (${fmt(r.ends_at)})`}</p>
       </div>;
       const survey = r.type === "sorov";
       return <details key={r.id} className="card mb-3">
         <summary className="cursor-pointer">{head}{!survey && <span className="badge badge-indigo ml-2">Ball: {r.score}{r.max > 0 && ` / ${r.max} (${r.percent}%)`}</span>}</summary>
+        {!r.closed && !survey && <p className="muted mt-2">To‘g‘ri javoblar test muddati tugagach ko‘rsatiladi.</p>}
         {r.questions?.map((q: any, i: number) => {
           const scored = !survey && q.kind !== "survey";
           return <div key={q.id} className="mt-3 border-t border-slate-200 pt-3">
@@ -35,10 +36,10 @@ export default function MyResults() {
             {scored && <p className={q.got > 0 ? "text-green-700" : "text-red-700"}>{q.got > 0 ? `✓ ${q.got} ball` : "✗ 0 ball"}</p>}
             {q.kind === "open" ? <>
               <p>Javobingiz: {q.answer[0] || "javob berilmagan"}</p>
-              {scored && <p>Qabul qilinadigan javoblar: {q.options?.filter((o: any) => o.correct).map((o: any) => o.body).join("; ")}</p>}
+              {scored && r.closed && <p>Qabul qilinadigan javoblar: {q.options?.filter((o: any) => o.correct).map((o: any) => o.body).join("; ")}</p>}
             </> : q.options?.map((o: any) => {
               const chosen = q.answer.includes(o.id);
-              const color = !scored ? "" : o.correct ? "bg-green-100" : chosen ? "bg-red-100" : "";
+              const color = !scored ? "" : r.closed ? (o.correct ? "bg-green-100" : chosen ? "bg-red-100" : "") : chosen ? (q.got > 0 ? "bg-green-100" : "bg-red-100") : "";
               return <p key={o.id} className={`rounded px-2 py-1 ${color}`}>
                 {o.body}{chosen && " (siz tanlagan)"}{scored && o.correct && " ✓ to‘g‘ri"}
               </p>;

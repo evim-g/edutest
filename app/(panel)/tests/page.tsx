@@ -50,9 +50,12 @@ export default function Tests() {
         <p className="my-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">Boshlanishiga {countdown(new Date(t.starts_at).getTime() - srv)} qoldi. Vaqti kelganda tugma o‘zi yoqiladi.</p>
         <button className="btn" disabled>Boshlash</button>
       </> : <>
-        <p>Tugash: {fmt(t.ends_at)}.{t.type !== "sorov" && ` Urinishlar: ${t.used} / ${t.max_used}, qoldi: ${t.max_used - t.used}`}</p>
+        <p>Tugash: {fmt(t.ends_at)}.{t.type === "mashq" ? ` Urinishlar: ${t.used} ta` : t.type !== "sorov" && ` Urinishlar: ${t.used} / ${t.max_used}, qoldi: ${t.max_used - t.used}`}</p>
         {!open(t) ? (t.type === "sorov" ? <p>So‘rovnoma yakunlandi.</p> : <button className="btn" onClick={() => show(t.id)}>Natija va to‘g‘ri javoblarni ko‘rish</button>)
-          : t.pending || t.used < t.max_used ? <Link className="btn inline-block" href={`/tests/${t.id}`}>{t.pending ? "Davom etish" : "Boshlash"}</Link>
+          : t.pending || t.max_used == null || t.used < t.max_used ? <>
+            <Link className="btn inline-block" href={`/tests/${t.id}`}>{t.pending ? "Davom etish" : t.type === "mashq" && t.used > 0 ? `${t.used + 1}-urinishni boshlash` : "Boshlash"}</Link>
+            {t.type === "mashq" && t.used > 0 && <Link className="btn-ghost ml-2" href="/my-results">Natijalarim</Link>}
+          </>
           : <p>Topshirilgan.{t.type !== "sorov" && " Natija tugash vaqtidan keyin ochiladi."}</p>}
       </>}
       {view?.id === t.id && <div className="mt-4 border-t border-slate-200 pt-3 text-sm">

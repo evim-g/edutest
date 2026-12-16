@@ -12,7 +12,7 @@ app/
 lib/parser.ts, serializer.ts      matndan savol: [B]/[Q]/[M] daraja belgisi
 lib/time.ts                       barcha vaqtlar Asia/Tashkent (UTC+5)
 lib/surveyExport.ts               so'rovnoma Excel hisoboti
-supabase/schema.sql + 002…011     SQL (tartib bilan)
+supabase/schema.sql + 002…012     SQL (tartib bilan)
 ```
 
 ## Savol formati
@@ -31,4 +31,4 @@ Qabul: 1-sentabr; 1 sentabr    <- ochiq savol: qabul qilinadigan javoblar
 4. Admin: ro'yxatdan o'ting, so'ng SQL Editor'da:
    `update profiles set role = 'admin' where login = 'sizning_login';`
 
-5. Mavjud bazada faqat `supabase/011_daraja_sorovnoma_vaqt.sql` ni ishga tushiring (001–010 qo'llangan bo'lishi kerak). Yangi bazada: `schema.sql`, so'ng 002 … 011 tartib bilan.
+5. Mavjud bazada faqat `supabase/012_admin_mashq.sql` ni ishga tushiring (001–011 qo'llangan bo'lishi kerak). Yangi bazada: `supabase/edutest_supabase_all.sql` (schema + 002 … 012) bir marta.

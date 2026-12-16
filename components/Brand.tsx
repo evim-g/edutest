@@ -20,7 +20,7 @@ export function PartnerLogos({ size = 100, dark = false }: { size?: number; dark
   return (
     <div className="flex items-center gap-3">
       {slots.map(([src, name]) => (
-        <span key={src} title={name} className="flex items-center">
+        <span key={src} title={name} className="flex items-center rounded-lg bg-indigo-950 p-1.5">
           <Img src={src} alt={name} size={size}
             fallback={<span className={`grid place-items-center rounded-lg border border-dashed px-2 text-[10px] ${dark ? "border-white/30 text-white/60" : "border-slate-300 text-slate-400"}`} style={{ height: size, minWidth: size }}>Logo</span>} />
         </span>

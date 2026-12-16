@@ -18,7 +18,7 @@ export default function Dashboard() {
         (await supabase.from(table).select("*", { count: "exact", head: true }).eq(col, val)).count ?? 0;
       const tests: any[] = ((await supabase.rpc("available_tests")).data ?? []).filter((t: any) => t.is_open || t.upcoming)
         .sort((a: any, b: any) => +new Date(a.ends_at) - +new Date(b.ends_at));
-      const activeN = tests.filter((t) => t.is_open && (t.pending || t.used < t.max_used)).length;
+      const activeN = tests.filter((t) => t.is_open && (t.pending || t.max_used == null || t.used < t.max_used)).length;
       const active: Kpi = { label: "Faol testlar", value: activeN, hint: activeN ? "Hozir yechish mumkin" : "Hozircha yo‘q", href: "/tests", tone: "emerald" };
       let kpis: Kpi[] = [], results: any[] = [];
       if (me?.role === "student") {
@@ -27,7 +27,7 @@ export default function Dashboard() {
         kpis = [
           { label: "Joriy oy bali", value: mine?.points ?? 0, hint: mine ? `Foiz: ${Number(mine.percent ?? 0)}% · ${mine.tests_count} ta test` : "Hali test yechilmagan", href: "/rating/students", tone: "indigo" },
           { label: "Reytingdagi o‘rin", value: mine && mine.tests_count > 0 ? mine.place : "yo‘q", hint: `${rows.length} o‘quvchidan`, href: "/rating/students", tone: "amber" }, active];
-        results = (((await supabase.rpc("my_results")).data ?? []) as any[]).filter((r) => r.closed && r.type !== "sorov").slice(0, 5);
+        results = (((await supabase.rpc("my_results")).data ?? []) as any[]).filter((r) => r.visible && r.type !== "sorov").slice(0, 5);
       } else if (me?.role === "teacher") {
         const mine: any = ((await supabase.rpc("teacher_rating")).data ?? []).find((r: any) => r.user_id === user!.id);
         kpis = [{ label: "Holat", value: me.is_approved ? "Tasdiqlangan" : "Tasdiq kutilmoqda", hint: me.is_approved ? "Test yaratish mumkin" : "Admin tasdiqlashi kerak", href: "/my-tests", tone: me.is_approved ? "emerald" : "amber" },
@@ -53,7 +53,7 @@ export default function Dashboard() {
           {d.tests.map((t) => <tr key={t.id}>
             <td className="font-medium text-slate-900">{t.title}</td><td><span className="badge">{TYPE[t.type] ?? t.type}</span></td>
             <td>{fmt(t.ends_at)}<small className="block text-slate-500">{t.upcoming ? `Boshlanishi: ${fmt(t.starts_at)}` : `Qoldi: ${countdown(+new Date(t.ends_at) - Date.now())}`}</small></td>
-            <td>{t.upcoming ? <span className="badge badge-amber">Kutilmoqda</span> : t.pending ? <span className="badge badge-indigo">Davom etmoqda</span> : t.used >= t.max_used ? <span className="badge">Tugagan</span> : <span className="badge badge-green">Ochiq</span>}</td></tr>)}
+            <td>{t.upcoming ? <span className="badge badge-amber">Kutilmoqda</span> : t.pending ? <span className="badge badge-indigo">Davom etmoqda</span> : t.max_used != null && t.used >= t.max_used ? <span className="badge">Tugagan</span> : <span className="badge badge-green">Ochiq</span>}</td></tr>)}
         </tbody></table></div>)}
     </section>);
   return (<>

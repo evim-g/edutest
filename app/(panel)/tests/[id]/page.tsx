@@ -25,7 +25,7 @@ export default function Exam() {
   const [msg, setMsg] = useState("");
   const paused = useRef(false);
   const saver = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const strict = test?.type !== "sorov";
+  const strict = test?.type === "nazorat"; // to'liq ekran va bloklash faqat nazorat ishida
   const active = state?.status === "active";
 
   useEffect(() => { supabase.from("tests").select("title,type").eq("id", testId).single().then(({ data }) => setTest(data)); }, [testId]);
@@ -102,13 +102,15 @@ export default function Exam() {
     {strict && <p className="mb-3">Test to‘liq ekranda o‘tadi. 3 martadan ko‘p chiqilsa, urinish bloklanadi.</p>}
     <button className="btn" onClick={start}>Boshlash</button>{msg && <p className="text-red-700">{msg}</p>}</div>;
   if (state.status === "blocked") return <p className="card">Urinishingiz bloklandi. O‘qituvchi qarorini kuting, sahifa o‘zi yangilanadi.</p>;
-  if (state.status === "finished") return <div className="card">Test yakunlandi. Natija tugash vaqtidan keyin ochiladi. <Link href="/tests" className="underline">Testlarga qaytish</Link></div>;
+  if (state.status === "finished") return test.type === "mashq"
+    ? <div className="card">Urinish yakunlandi. <Link href="/my-results" className="underline">Natijani ko‘rish</Link> · <Link href="/tests" className="underline">Testlarga qaytish</Link></div>
+    : <div className="card">Test yakunlandi. Natija tugash vaqtidan keyin ochiladi. <Link href="/tests" className="underline">Testlarga qaytish</Link></div>;
 
   return (
     <div className={strict ? "fixed inset-0 z-50 h-dvh overflow-y-auto bg-slate-50 p-4" : ""}>
       <div className="mx-auto max-w-2xl">
         <header className="sticky top-0 z-10 mb-4 flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 font-semibold shadow-sm">
-          <span>{test.title}</span><span className="badge badge-indigo text-base tabular-nums">{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</span>
+          <span>{test.title}{test.type === "mashq" && state.attempt_no ? ` · ${state.attempt_no}-urinish` : ""}</span><span className="badge badge-indigo text-base tabular-nums">{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</span>
         </header>
         {qs.map((q, i) => <fieldset key={q.id} className="card mb-3">
           <p className="mb-2 whitespace-pre-line">{i + 1}. {q.body}</p>
